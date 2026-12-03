@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Türkçe Kelime Uzunluğu Şifreleyici</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --input-bg: #f8fafc;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --badge-bg: #1e3a8a;
+      --badge-text: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem 1rem;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .theme-btn {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--input-bg);
+      padding: 0.3rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.65rem;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      font-size: 1rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+    }
+
+    .breakdown {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .breakdown-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Türkçe Kelime Uzunluğu Şifreleyici</h1>
+        <p class="subtitle">29 harfli Türk alfabesine göre kelime uzunluğu kadar kaydırma</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 Gece Modu</button>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" id="tabEncrypt" type="button">🔒 Şifrele</button>
+      <button class="tab" id="tabDecrypt" type="button">🔓 Şifre Çöz</button>
+    </div>
+
+    <div>
+      <label for="inputText" id="inputLabel">Şifrelenecek Metin</label>
+      <textarea id="inputText" placeholder="Örn: Ben bugün okula gittim."></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="processBtn" type="button">Şifrele</button>
+      <button class="btn btn-secondary" id="copyBtn" type="button">Sonucu Kopyala</button>
+      <button class="btn btn-secondary" id="transferBtn" type="button">Çözücüye Aktar ⇄</button>
+      <button class="btn btn-secondary" id="clearBtn" type="button">Temizle</button>
+    </div>
+
+    <div>
+      <label for="outputText" id="outputLabel">Şifrelenmiş Sonuç</label>
+      <textarea id="outputText" readonly placeholder="Sonuç burada görünecek..."></textarea>
+    </div>
+
+    <div class="breakdown" id="breakdownSection" style="display: none;">
+      <div class="breakdown-title">Kelime Bazlı Kaydırma Analizi</div>
+      <div class="chips" id="breakdownChips"></div>
+    </div>
+  </div>
+
+  <script>
+    const LOWER_ALPHABET = "abcçdefgğhıijklmnoöprsştuüvyz";
+    const UPPER_ALPHABET = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ";
+    const ALPHABET_LEN = LOWER_ALPHABET.length; // 29
+
+    let currentMode = "encrypt"; // "encrypt" | "decrypt"
+
+    const inputText = document.getElementById("inputText");
+    const outputText = document.getElementById("outputText");
+    const inputLabel = document.getElementById("inputLabel");
+    const outputLabel = document.getElementById("outputLabel");
+    const processBtn = document.getElementById("processBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const transferBtn = document.getElementById("transferBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const tabEncrypt = document.getElementById("tabEncrypt");
+    const tabDecrypt = document.getElementById("tabDecrypt");
+    const themeToggle = document.getElementById("themeToggle");
+    const breakdownSection = document.getElementById("breakdownSection");
+    const breakdownChips = document.getElementById("breakdownChips");
+
+    // Tema Ayarı
+    const savedTheme = localStorage.getItem("cipher-theme") || "light";
+    setTheme(savedTheme);
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("cipher-theme", theme);
+      themeToggle.textContent = theme === "dark" ? "☀️ Gündüz Modu" : "🌙 Gece Modu";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      setTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // Sekme Değiştirme
+    function switchMode(mode) {
+      currentMode = mode;
+      if (mode === "encrypt") {
+        tabEncrypt.classList.add("active");
+        tabDecrypt.classList.remove("active");
+        inputLabel.textContent = "Şifrelenecek Metin";
+        outputLabel.textContent = "Şifrelenmiş Sonuç";
+        processBtn.textContent = "Şifrele";
+        transferBtn.textContent = "Çözücüye Aktar ⇄";
+        inputText.placeholder = "Örn: Ben bugün okula gittim.";
+      } else {
+        tabDecrypt.classList.add("active");
+        tabEncrypt.classList.remove("active");
+        inputLabel.textContent = "Çözülecek Şifreli Metin";
+        outputLabel.textContent = "Çözülmüş Orijinal Metin";
+        processBtn.textContent = "Şifreyi Çöz";
+        transferBtn.textContent = "Şifreleyiciye Aktar ⇄";
+        inputText.placeholder = "Örn: DHP çzğzt tpypf ğnzznr.";
+      }
+      runTransform();
+    }
+
+    tabEncrypt.addEventListener("click", () => switchMode("encrypt"));
+    tabDecrypt.addEventListener("click", () => switchMode("decrypt"));
+
+    // Tek Karakter Kaydırma
+    function shiftChar(char, shift) {
+      const lowerIdx = LOWER_ALPHABET.indexOf(char);
+      if (lowerIdx !== -1) {
+        const newIdx = (((lowerIdx + shift) % ALPHABET_LEN) + ALPHABET_LEN) % ALPHABET_LEN;
+        return LOWER_ALPHABET[newIdx];
+      }
+
+      const upperIdx = UPPER_ALPHABET.indexOf(char);
+      if (upperIdx !== -1) {
+        const newIdx = (((upperIdx + shift) % ALPHABET_LEN) + ALPHABET_LEN) % ALPHABET_LEN;
+        return UPPER_ALPHABET[newIdx];
+      }
+
+      return char;
+    }
+
+    // Metin İşleme (Kelime bazlı harf sayısı kadar kaydırma)
+    function transformText(text, isEncrypt) {
+      const details = [];
+      // Sadece Türk alfabesindeki harflerden oluşan kelime bloklarını yakalar
+      const result = text.replace(/[a-zçğıİöşüA-ZÇĞİÖŞÜ]+/g, (word) => {
+        const len = word.length;
+        const shift = isEncrypt ? len : -len;
+        let transformed = "";
+
+        for (let i = 0; i < len; i++) {
+          transformed += shiftChar(word[i], shift);
+        }
+
+        details.push({ original: word, transformed, shift: len });
+        return transformed;
+      });
+
+      return { result, details };
+    }
+
+    function runTransform() {
+      const raw = inputText.value;
+      if (!raw.trim()) {
+        outputText.value = "";
+        breakdownSection.style.display = "none";
+        return;
+      }
+
+      const isEncrypt = currentMode === "encrypt";
+      const { result, details } = transformText(raw, isEncrypt);
+      outputText.value = result;
+
+      if (details.length > 0) {
+        breakdownSection.style.display = "block";
+        breakdownChips.innerHTML = details
+          .map(
+            (item) =>
+              `<span class="chip">${item.original} → <strong>${item.transformed}</strong> (${isEncrypt ? "+" : "-"}${item.shift})</span>`
+          )
+          .join("");
+      } else {
+        breakdownSection.style.display = "none";
+      }
+    }
+
+    // Olay Dinleyicileri
+    inputText.addEventListener("input", runTransform);
+    processBtn.addEventListener("click", runTransform);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputText.value) return;
+      await navigator.clipboard.writeText(outputText.value);
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = "✓ Kopyalandı";
+      setTimeout(() => (copyBtn.textContent = originalText), 1500);
+    });
+
+    transferBtn.addEventListener("click", () => {
+      const currentOutput = outputText.value;
+      if (!currentOutput) return;
+      inputText.value = currentOutput;
+      switchMode(currentMode === "encrypt" ? "decrypt" : "encrypt");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      inputText.value = "";
+      outputText.value = "";
+      breakdownSection.style.display = "none";
+      inputText.focus();
+    });
+  </script>
+</body>
+</html>
