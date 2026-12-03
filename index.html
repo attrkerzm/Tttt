@@ -217,7 +217,7 @@
     <header>
       <div>
         <h1>Türkçe Kelime Uzunluğu Şifreleyici</h1>
-        <p class="subtitle">29 harfli Türk alfabesine göre kelime uzunluğu kadar kaydırma</p>
+        <p class="subtitle">29 harfli Türk alfabesine göre kelime uzunluğu kadar kaydırma + ters çevirme</p>
       </div>
       <button class="theme-btn" id="themeToggle" type="button">🌙 Gece Modu</button>
     </header>
@@ -304,7 +304,7 @@
         outputLabel.textContent = "Çözülmüş Orijinal Metin";
         processBtn.textContent = "Şifreyi Çöz";
         transferBtn.textContent = "Şifreleyiciye Aktar ⇄";
-        inputText.placeholder = "Örn: DHP çzğzt tpypf ğnzznr.";
+        inputText.placeholder = "Örn: phD tzğzç fpypt rnzznğ.";
       }
       runTransform();
     }
@@ -329,17 +329,24 @@
       return char;
     }
 
-    // Metin İşleme (Kelime bazlı harf sayısı kadar kaydırma)
+    // Metin İşleme (Şifrelemede: kaydır -> ters çevir | Çözmede: ters çevir -> geri kaydır)
     function transformText(text, isEncrypt) {
       const details = [];
-      // Sadece Türk alfabesindeki harflerden oluşan kelime bloklarını yakalar
       const result = text.replace(/[a-zçğıİöşüA-ZÇĞİÖŞÜ]+/g, (word) => {
         const len = word.length;
         const shift = isEncrypt ? len : -len;
         let transformed = "";
 
-        for (let i = 0; i < len; i++) {
-          transformed += shiftChar(word[i], shift);
+        if (isEncrypt) {
+          for (let i = 0; i < len; i++) {
+            transformed += shiftChar(word[i], shift);
+          }
+          transformed = transformed.split("").reverse().join("");
+        } else {
+          const reversed = word.split("").reverse().join("");
+          for (let i = 0; i < len; i++) {
+            transformed += shiftChar(reversed[i], shift);
+          }
         }
 
         details.push({ original: word, transformed, shift: len });
@@ -366,7 +373,7 @@
         breakdownChips.innerHTML = details
           .map(
             (item) =>
-              `<span class="chip">${item.original} → <strong>${item.transformed}</strong> (${isEncrypt ? "+" : "-"}${item.shift})</span>`
+              `<span class="chip">${item.original} → <strong>${item.transformed}</strong> (${isEncrypt ? "+" : "-"}${item.shift} & Ters)</span>`
           )
           .join("");
       } else {
