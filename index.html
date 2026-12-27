@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlan Sitesi</title>
+    <style>
+    :root {
+      --mavi-koyu: #0b3c6d;
+      --mavi-ana: #1565c0;
+      --mavi-orta: #1e88e5;
+      --mavi-acik: #e3f2fd;
+      --mavi-kenar: #bbdefb;
+      --beyaz: #ffffff;
+      --zemin: #f5f9ff;
+      --metin: #0f2942;
+      --ikincil: #4a657d;
+      --hata: #b91c1c;
+      --hata-acik: #fee2e2;
+      --basari: #0f766e;
+      --basari-acik: #ccfbf1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--zemin);
+      color: var(--metin);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+          .ust-header {
+      background: linear-gradient(135deg, var(--mavi-koyu), var(--mavi-orta));
+      color: var(--beyaz);
+      padding: 18px 16px;
+      box-shadow: 0 3px 12px rgba(11, 60, 109, 0.16);
+    }
+
+    .kapsayici {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .site-adi {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .site-aciklama {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+
+    .sekme-cubugu {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .sekme-btn {
+      padding: 11px 14px;
+      border: 1px solid var(--mavi-kenar);
+      background: var(--beyaz);
+      color: var(--mavi-koyu);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sekme-btn.aktif {
+      background: var(--mavi-ana);
+      color: var(--beyaz);
+      border-color: var(--mavi-ana);
+      box-shadow: 0 4px 12px rgba(21, 101, 192, 0.22);
+    }
+
+    .panel {
+      display: none;
+      background: var(--beyaz);
+      border: 1px solid var(--mavi-kenar);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 16px rgba(15, 41, 66, 0.05);
+    }
+
+    .panel.aktif {
+      display: block;
+    }
+          .panel-baslik {
+      font-size: 1.2rem;
+      color: var(--mavi-koyu);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .form-satir {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-alan {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--mavi-koyu);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #90caf9;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      color: var(--metin);
+      background: #fbfdff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--mavi-ana);
+      box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .ipucu {
+      font-size: 0.8rem;
+      color: var(--ikincil);
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-mavi {
+      background: var(--mavi-ana);
+      color: var(--beyaz);
+    }
+
+    .btn-mavi:hover {
+      background: var(--mavi-koyu);
+    }
+
+    .btn-acik {
+      background: var(--mavi-acik);
+      color: var(--mavi-koyu);
+      border: 1px solid var(--mavi-kenar);
+    }
+
+    .btn-sil {
+      background: var(--hata-acik);
+      color: var(--hata);
+      border: 1px solid #fca5a5;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .uyari {
+      margin-top: 12px;
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .uyari.bilgi {
+      display: block;
+      background: var(--mavi-acik);
+      color: var(--mavi-koyu);
+      border: 1px solid var(--mavi-kenar);
+    }
+
+    .uyari.basari {
+      display: block;
+      background: var(--basari-acik);
+      color: var(--basari);
+      border: 1px solid #99f6e4;
+    }
+
+    .uyari.hata {
+      display: block;
+      background: var(--hata-acik);
+      color: var(--hata);
+      border: 1px solid #fca5a5;
+    }
+
+    .filtre-alani {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--zemin);
+      border: 1px solid var(--mavi-kenar);
+      border-radius: 10px;
+      align-items: end;
+    }
+
+    .urun-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .urun-kart {
+      border: 1px solid var(--mavi-kenar);
+      border-radius: 11px;
+      padding: 13px;
+      background: var(--beyaz);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 135px;
+    }
+
+    .urun-ust {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .etiket {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--mavi-acik);
+      color: var(--mavi-koyu);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .urun-fiyat {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--mavi-ana);
+    }
+
+    .urun-ad {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--metin);
+      word-break: break-word;
+    }
+
+    .urun-ozet {
+      font-size: 0.84rem;
+      color: var(--ikincil);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .urun-alt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--ikincil);
+      border-top: 1px solid #edf4fc;
+      padding-top: 8px;
+      gap: 6px;
+    }
+
+    .sayfalama {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      .filtre-alani {
+        grid-template-columns: 1fr;
+      }
+      .form-satir {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .sekme-cubugu {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ust-header">
+    <div class="kapsayici">
+      <div class="site-adi">İlan Sitesi</div>
+      <div class="site-aciklama">Ürünler, İlan Ver ve Ürün Sil sekmeleri</div>
+    </div>
+  </header>
+
+  <main class="kapsayici">
+    <nav class="sekme-cubugu" aria-label="Ana sekmeler">
+      <button type="button" id="btnSekmeUrunler" class="sekme-btn aktif">Ürünler</button>
+      <button type="button" id="btnSekmeIlanVer" class="sekme-btn">İlan Ver</button>
+      <button type="button" id="btnSekmeUrunSil" class="sekme-btn">Ürün Sil</button>
+    </nav>
+        <section id="panelUrunler" class="panel aktif">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+        <div>
+          <h2 class="panel-baslik" style="margin-bottom: 2px;">Ürünler</h2>
+          <div class="ipucu">Butona bastığınızda son eklenen en fazla 50 ilan çekilir.</div>
+        </div>
+        <button type="button" id="btnIlanlariGetir" class="btn btn-mavi">İlanları Getir (Son 50)</button>
+      </div>
+
+      <div class="filtre-alani">
+        <div>
+          <label for="aramaMetni">Arama</label>
+          <input type="text" id="aramaMetni" placeholder="Ürün adı, kategori veya açıklama ara..." />
+        </div>
+        <div>
+          <label for="minFiyat">Min Fiyat (TL)</label>
+          <input type="number" id="minFiyat" min="0" step="any" placeholder="0" />
+        </div>
+        <div>
+          <label for="maxFiyat">Max Fiyat (TL)</label>
+          <input type="number" id="maxFiyat" min="0" step="any" placeholder="Sınırsız" />
+        </div>
+        <div>
+          <button type="button" id="btnFiltreTemizle" class="btn btn-acik">Sıfırla</button>
+        </div>
+      </div>
+
+      <div id="urunlerUyari" class="uyari" role="status"></div>
+      <div id="urunlerGrid" class="urun-grid"></div>
+        </section>
+            <section id="panelIlanVer" class="panel">
+      <h2 class="panel-baslik">İlan Ver</h2>
+      <form id="ilanVerForm">
+        <div class="form-satir">
+          <div class="form-alan">
+            <label for="baslik">Ürün / İlan Adı *</label>
+            <input type="text" id="baslik" name="baslik" maxlength="80" required placeholder="Örn: Kablosuz Kulaklık" />
+            <div class="ipucu">En fazla 80 karakter.</div>
+          </div>
+
+          <div class="form-alan">
+            <label for="fiyat">Fiyat (TL) *</label>
+            <input type="number" id="fiyat" name="fiyat" min="0" step="any" required placeholder="Örn: 450" />
+            <div class="ipucu">0 veya üzeri sayı girin.</div>
+          </div>
+        </div>
+
+        <div class="form-satir">
+          <div class="form-alan">
+            <label for="kategori">Kategori *</label>
+            <select id="kategori" name="kategori" required>
+              <option value="Genel">Genel</option>
+              <option value="Kitap">Kitap</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Ev & Eşya">Ev & Eşya</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+
+          <div class="form-alan">
+            <label for="kullaniciAdi">Kullanıcı Adı *</label>
+            <input type="text" id="kullaniciAdi" name="kullaniciAdi" maxlength="12" required placeholder="Örn: Ahmet" />
+            <div class="ipucu">Aynı şifrelerin çakışmasını önler.</div>
+          </div>
+        </div>
+
+        <div class="form-alan">
+          <label for="ortakSifre">Ortak Şifre *</label>
+          <input type="text" id="ortakSifre" name="ortakSifre" maxlength="15" required placeholder="Örn: 1234" />
+          <div class="ipucu">Kullanıcı adı ve şifre birleşimi 4–20 karakter olmalıdır.</div>
+        </div>
+
+        <div class="form-alan">
+          <label for="aciklama">Açıklama</label>
+          <textarea id="aciklama" name="aciklama" maxlength="300" placeholder="Kısa ürün bilgisi (en fazla 300 karakter)"></textarea>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="submit" id="btnIlanKaydet" class="btn btn-mavi">İlanı Yayınla</button>
+          <button type="button" id="btnBilgiKopyala" class="btn btn-acik">Kullanıcı + Şifreyi Kopyala</button>
+        </div>
+
+        <div id="ilanVerUyari" class="uyari" role="status"></div>
+      </form>
+    </section>
+
+    <section id="panelUrunSil" class="panel">
+      <h2 class="panel-baslik">Ürün Sil</h2>
+      <div class="ipucu" style="margin-bottom: 12px;">
+        Şifrenizi (ve isterseniz kullanıcı adınızı) girip yayınladığınız ürünleri görüntüleyin ve silin.
+      </div>
+
+      <form id="silmeGirisForm">
+        <div class="form-satir">
+          <div class="form-alan">
+            <label for="silKullaniciAdi">Kullanıcı Adı</label>
+            <input type="text" id="silKullaniciAdi" placeholder="İlan verirken yazdığınız kullanıcı adı" />
+          </div>
+          <div class="form-alan">
+            <label for="silSifre">Şifre *</label>
+            <input type="password" id="silSifre" required placeholder="Şifrenizi girin" />
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="submit" id="btnListeleSil" class="btn btn-mavi">Ürünlerimi Göster</button>
+          <button type="button" id="btnSilEkranTemizle" class="btn btn-acik">Temizle</button>
+        </div>
+      </form>
+
+      <div id="urunSilUyari" class="uyari" role="status"></div>
+      <div id="silinecekGrid" class="urun-grid"></div>
+
+      <div id="silSayfalama" class="sayfalama" style="display: none;">
+        <button type="button" id="btnOncekiSayfa" class="btn btn-acik">Önceki Sayfa</button>
+        <span id="silSayfaBilgi" class="ipucu" style="margin: 0;"></span>
+        <button type="button" id="btnSonrakiSayfa" class="btn btn-acik">Sonraki Sayfa</button>
+      </div>
+    </section>
+  </main>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "FIREBASE_API_KEY",
+      authDomain: "attrk25.firebaseapp.com",
+      projectId: "attrk25",
+      storageBucket: "attrk25.appspot.com",
+      messagingSenderId: "SENDER_ID",
+      appId: "APP_ID"
+    };
+
+    const OKUMA_LIMITI = 50;
+    const SIL_SAYFA_BOYUTU = 10;
+    const YONETICI_KULLANICI = "Caner AF\u015eAR";
+    const YONETICI_SIFRE = "Cnr+28!2\u2022\u03c0\u00d7\u2713\u00ae\u00ae%73/@+\u20ba\u2191\u20ac\u00a3\u00b7\u00a1:\u00ab";
+    const KATEGORILER = ["Genel", "Kitap", "Elektronik", "Ev & E\u015fya", "Di\u011fer"];
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const ilanlarRef = collection(db, "ilanlar");
+          let yuklenenIlanlar = [];
+    let silinecekListe = [];
+    let aktifSilSayfa = 1;
+
+    const btnSekmeUrunler = document.getElementById("btnSekmeUrunler");
+    const btnSekmeIlanVer = document.getElementById("btnSekmeIlanVer");
+    const btnSekmeUrunSil = document.getElementById("btnSekmeUrunSil");
+
+    const panelUrunler = document.getElementById("panelUrunler");
+    const panelIlanVer = document.getElementById("panelIlanVer");
+    const panelUrunSil = document.getElementById("panelUrunSil");
+
+    const btnIlanlariGetir = document.getElementById("btnIlanlariGetir");
+    const aramaMetni = document.getElementById("aramaMetni");
+    const minFiyat = document.getElementById("minFiyat");
+    const maxFiyat = document.getElementById("maxFiyat");
+    const btnFiltreTemizle = document.getElementById("btnFiltreTemizle");
+    const urunlerUyari = document.getElementById("urunlerUyari");
+    const urunlerGrid = document.getElementById("urunlerGrid");
+
+    const ilanVerForm = document.getElementById("ilanVerForm");
+    const btnIlanKaydet = document.getElementById("btnIlanKaydet");
+    const btnBilgiKopyala = document.getElementById("btnBilgiKopyala");
+    const ilanVerUyari = document.getElementById("ilanVerUyari");
+
+    const silmeGirisForm = document.getElementById("silmeGirisForm");
+    const btnListeleSil = document.getElementById("btnListeleSil");
+    const btnSilEkranTemizle = document.getElementById("btnSilEkranTemizle");
+    const urunSilUyari = document.getElementById("urunSilUyari");
+    const silinecekGrid = document.getElementById("silinecekGrid");
+    const silSayfalama = document.getElementById("silSayfalama");
+    const btnOncekiSayfa = document.getElementById("btnOncekiSayfa");
+    const btnSonrakiSayfa = document.getElementById("btnSonrakiSayfa");
+    const silSayfaBilgi = document.getElementById("silSayfaBilgi");
+
+    function uyariGoster(el, tur, mesaj) {
+      el.className = `uyari ${tur}`;
+      el.textContent = mesaj;
+    }
+
+    function sekmeDegistir(hedef) {
+      const urunlerAktif = hedef === "urunler";
+      const ilanVerAktif = hedef === "ilanVer";
+      const urunSilAktif = hedef === "urunSil";
+
+      btnSekmeUrunler.classList.toggle("aktif", urunlerAktif);
+      btnSekmeIlanVer.classList.toggle("aktif", ilanVerAktif);
+      btnSekmeUrunSil.classList.toggle("aktif", urunSilAktif);
+
+      panelUrunler.classList.toggle("aktif", urunlerAktif);
+      panelIlanVer.classList.toggle("aktif", ilanVerAktif);
+      panelUrunSil.classList.toggle("aktif", urunSilAktif);
+    }
+
+    btnSekmeUrunler.addEventListener("click", () => sekmeDegistir("urunler"));
+    btnSekmeIlanVer.addEventListener("click", () => sekmeDegistir("ilanVer"));
+    btnSekmeUrunSil.addEventListener("click", () => sekmeDegistir("urunSil"));
+
+    function anahtarOlustur(kullaniciAdi, sifre) {
+      return `${kullaniciAdi.trim()}:${sifre.trim()}`;
+    }
+
+    function yoneticiMi(kullaniciAdi, sifre) {
+      const k = kullaniciAdi.trim();
+      const s = sifre.trim();
+      if (s === YONETICI_SIFRE) {
+        return k === "" || k === YONETICI_KULLANICI;
+      }
+      return false;
+    }
+
+    function urunKoduUret() {
+      const parca = Math.random().toString(36).slice(2, 6).toUpperCase();
+      return `URN-${parca}`;
+    }
+
+    function aciklamaVeKodBirlestir(aciklama, kod) {
+      const etiketi = `Kod: ${kod}`;
+      if (!aciklama) return etiketi;
+      const birlesik = `${aciklama} | ${etiketi}`;
+      return birlesik.length <= 300 ? birlesik : `${aciklama.slice(0, 300 - etiketi.length - 3)} | ${etiketi}`;
+    }
+
+    function urunKoduAyikla(ilan) {
+      const metin = String(ilan.aciklama || "");
+      const eslesme = metin.match(/Kod:\s*(URN-[A-Z0-9]{4})/);
+      if (eslesme) return eslesme[1];
+      const yedek = String(ilan.id || "").slice(0, 6).toUpperCase();
+      return `URN-${yedek || "0000"}`;
+    }
+
+    btnBilgiKopyala.addEventListener("click", async () => {
+      const k = document.getElementById("kullaniciAdi").value.trim();
+      const s = document.getElementById("ortakSifre").value.trim();
+      if (!k || !s) {
+        uyariGoster(ilanVerUyari, "hata", "Önce kullanıcı adı ve ortak şifre girin.");
+        return;
+      }
+      const birlesik = anahtarOlustur(k, s);
+      try {
+        await navigator.clipboard.writeText(birlesik);
+        uyariGoster(ilanVerUyari, "basari", "Kullanıcı adı ve şifre panoya kopyalandı.");
+      } catch {
+        uyariGoster(ilanVerUyari, "bilgi", `Kopyalanacak bilgi: ${birlesik}`);
+      }
+    });
+
+    ilanVerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const baslik = document.getElementById("baslik").value.trim();
+      const fiyat = Number(document.getElementById("fiyat").value);
+      const kategori = document.getElementById("kategori").value;
+      const kullaniciAdi = document.getElementById("kullaniciAdi").value.trim();
+      const ortakSifre = document.getElementById("ortakSifre").value.trim();
+      const hamAciklama = document.getElementById("aciklama").value.trim();
+
+      if (!baslik || baslik.length > 80) {
+        uyariGoster(ilanVerUyari, "hata", "Ürün adı 1–80 karakter olmalıdır.");
+        return;
+      }
+      if (!Number.isFinite(fiyat) || fiyat < 0) {
+        uyariGoster(ilanVerUyari, "hata", "Fiyat 0 veya daha büyük sayı olmalıdır.");
+        return;
+      }
+      if (!KATEGORILER.includes(kategori)) {
+        uyariGoster(ilanVerUyari, "hata", "Geçersiz kategori.");
+        return;
+      }
+      if (!kullaniciAdi || kullaniciAdi.includes(":") || !ortakSifre || ortakSifre.includes(":")) {
+        uyariGoster(ilanVerUyari, "hata", "Kullanıcı adı ve şifre boş olamaz ve ':' karakteri içeremez.");
+        return;
+      }
+
+      const silmeKodu = anahtarOlustur(kullaniciAdi, ortakSifre);
+      if (silmeKodu.length < 4 || silmeKodu.length > 20) {
+        uyariGoster(ilanVerUyari, "hata", "Kullanıcı adı + ':' + şifre toplamı 4–20 karakter olmalıdır.");
+        return;
+      }
+      if (hamAciklama.length > 280) {
+        uyariGoster(ilanVerUyari, "hata", "Açıklama en fazla 280 karakter olabilir (otomatik ürün kodu eklenecek).");
+        return;
+      }
+
+      const otomatikKod = urunKoduUret();
+      const aciklama = aciklamaVeKodBirlestir(hamAciklama, otomatikKod);
+
+      btnIlanKaydet.disabled = true;
+      uyariGoster(ilanVerUyari, "bilgi", "İlan yayınlanıyor...");
+
+      try {
+        await addDoc(ilanlarRef, {
+          baslik,
+          fiyat,
+          kategori,
+          aciklama,
+          tarih: serverTimestamp(),
+          silmeKodu
+        });
+
+        document.getElementById("baslik").value = "";
+        document.getElementById("fiyat").value = "";
+        document.getElementById("aciklama").value = "";
+        uyariGoster(ilanVerUyari, "basari", `İlan yayınlandı. Otomatik ürün kodu: ${otomatikKod}`);
+      } catch (err) {
+        if (err && err.code === "resource-exhausted") {
+          uyariGoster(ilanVerUyari, "hata", "Günlük işlem kotası doldu.");
+        } else {
+          uyariGoster(ilanVerUyari, "hata", "İlan kaydedilirken hata oluştu. Alan sınırlarını kontrol edin.");
+        }
+      } finally {
+        btnIlanKaydet.disabled = false;
+      }
+    });
+          function tarihYaz(tarih) {
+      if (!tarih || typeof tarih.toDate !== "function") return "Yeni";
+      return tarih.toDate().toLocaleDateString("tr-TR");
+    }
+
+    function kartOlustur(ilan, silmeModu = false, onSil = null) {
+      const kart = document.createElement("article");
+      kart.className = "urun-kart";
+
+      const ustBolum = document.createElement("div");
+
+      const ustSatir = document.createElement("div");
+      ustSatir.className = "urun-ust";
+
+      const etiket = document.createElement("span");
+      etiket.className = "etiket";
+      etiket.textContent = ilan.kategori || "Genel";
+
+      const fiyat = document.createElement("span");
+      fiyat.className = "urun-fiyat";
+      fiyat.textContent = `${Number(ilan.fiyat || 0).toLocaleString("tr-TR")} TL`;
+
+      ustSatir.append(etiket, fiyat);
+
+      const ad = document.createElement("h3");
+      ad.className = "urun-ad";
+      ad.textContent = ilan.baslik || "";
+
+      const kodSatiri = document.createElement("div");
+      kodSatiri.className = "ipucu";
+      kodSatiri.style.marginTop = "3px";
+      kodSatiri.textContent = urunKoduAyikla(ilan);
+
+      const ozet = document.createElement("p");
+      ozet.className = "urun-ozet";
+      ozet.textContent = ilan.aciklama || "Açıklama yok.";
+
+      ustBolum.append(ustSatir, ad, kodSatiri, ozet);
+
+      const altBolum = document.createElement("div");
+      altBolum.className = "urun-alt";
+
+      const tarih = document.createElement("span");
+      tarih.textContent = tarihYaz(ilan.tarih);
+      altBolum.append(tarih);
+
+      if (silmeModu && typeof onSil === "function") {
+        const silBtn = document.createElement("button");
+        silBtn.type = "button";
+        silBtn.className = "btn btn-sil";
+        silBtn.textContent = "Sil";
+        silBtn.addEventListener("click", () => onSil(ilan, kart));
+        altBolum.append(silBtn);
+      }
+
+      kart.append(ustBolum, altBolum);
+      return kart;
+    }
+
+    function filtreleVeCiz() {
+      const aranan = aramaMetni.value.trim().toLowerCase();
+      const minDeger = minFiyat.value.trim() === "" ? null : Number(minFiyat.value);
+      const maxDeger = maxFiyat.value.trim() === "" ? null : Number(maxFiyat.value);
+
+      const suzulen = yuklenenIlanlar.filter((ilan) => {
+        const ad = String(ilan.baslik || "").toLowerCase();
+        const kat = String(ilan.kategori || "").toLowerCase();
+        const acik = String(ilan.aciklama || "").toLowerCase();
+        const kod = urunKoduAyikla(ilan).toLowerCase();
+        const f = Number(ilan.fiyat || 0);
+
+        const metinUyumu = !aranan || ad.includes(aranan) || kat.includes(aranan) || acik.includes(aranan) || kod.includes(aranan);
+        const minUyumu = minDeger === null || !Number.isFinite(minDeger) || f >= minDeger;
+        const maxUyumu = maxDeger === null || !Number.isFinite(maxDeger) || f <= maxDeger;
+
+        return metinUyumu && minUyumu && maxUyumu;
+      });
+
+      urunlerGrid.innerHTML = "";
+
+      if (yuklenenIlanlar.length === 0) {
+        return;
+      }
+
+      if (suzulen.length === 0) {
+        uyariGoster(urunlerUyari, "bilgi", "Filtreye uygun ürün bulunamadı.");
+        return;
+      }
+
+      suzulen.forEach((ilan) => {
+        urunlerGrid.appendChild(kartOlustur(ilan, false));
+      });
+      uyariGoster(urunlerUyari, "basari", `${suzulen.length} / ${yuklenenIlanlar.length} ilan gösteriliyor (limit: ${OKUMA_LIMITI}).`);
+    }
+
+    aramaMetni.addEventListener("input", filtreleVeCiz);
+    minFiyat.addEventListener("input", filtreleVeCiz);
+    maxFiyat.addEventListener("input", filtreleVeCiz);
+
+    btnFiltreTemizle.addEventListener("click", () => {
+      aramaMetni.value = "";
+      minFiyat.value = "";
+      maxFiyat.value = "";
+      filtreleVeCiz();
+    });
+
+    btnIlanlariGetir.addEventListener("click", async () => {
+      btnIlanlariGetir.disabled = true;
+      uyariGoster(urunlerUyari, "bilgi", "Son 50 ilan yükleniyor...");
+      urunlerGrid.innerHTML = "";
+
+      try {
+        const sorgu = query(ilanlarRef, orderBy("tarih", "desc"), limit(OKUMA_LIMITI));
+        const snap = await getDocs(sorgu);
+
+        yuklenenIlanlar = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        if (yuklenenIlanlar.length === 0) {
+          uyariGoster(urunlerUyari, "bilgi", "Henüz yayınlanmış ürün yok.");
+          return;
+        }
+
+        filtreleVeCiz();
+      } catch (err) {
+        if (err && err.code === "resource-exhausted") {
+          uyariGoster(urunlerUyari, "hata", "Günlük okuma kotası doldu.");
+        } else {
+          uyariGoster(urunlerUyari, "hata", "İlanlar çekilirken hata oluştu.");
+        }
+      } finally {
+        btnIlanlariGetir.disabled = false;
+      }
+    });
+
+    function silSayfasiniCiz() {
+      silinecekGrid.innerHTML = "";
+
+      if (silinecekListe.length === 0) {
+        silSayfalama.style.display = "none";
+        return;
+      }
+
+      const toplamSayfa = Math.max(1, Math.ceil(silinecekListe.length / SIL_SAYFA_BOYUTU));
+      if (aktifSilSayfa > toplamSayfa) aktifSilSayfa = toplamSayfa;
+      if (aktifSilSayfa < 1) aktifSilSayfa = 1;
+
+      const baslangic = (aktifSilSayfa - 1) * SIL_SAYFA_BOYUTU;
+      const bitis = baslangic + SIL_SAYFA_BOYUTU;
+      const sayfaUrunleri = silinecekListe.slice(baslangic, bitis);
+
+      sayfaUrunleri.forEach((ilan) => {
+        silinecekGrid.appendChild(kartOlustur(ilan, true, belgeSil));
+      });
+
+      silSayfalama.style.display = "flex";
+      silSayfaBilgi.textContent = `Sayfa ${aktifSilSayfa} / ${toplamSayfa} (Toplam ${silinecekListe.length} ürün)`;
+      btnOncekiSayfa.disabled = aktifSilSayfa <= 1;
+      btnSonrakiSayfa.disabled = aktifSilSayfa >= toplamSayfa;
+    }
+
+    btnOncekiSayfa.addEventListener("click", () => {
+      if (aktifSilSayfa > 1) {
+        aktifSilSayfa -= 1;
+        silSayfasiniCiz();
+      }
+    });
+
+    btnSonrakiSayfa.addEventListener("click", () => {
+      const toplamSayfa = Math.max(1, Math.ceil(silinecekListe.length / SIL_SAYFA_BOYUTU));
+      if (aktifSilSayfa < toplamSayfa) {
+        aktifSilSayfa += 1;
+        silSayfasiniCiz();
+      }
+    });
+
+    async function belgeSil(ilan) {
+      try {
+        await deleteDoc(doc(db, "ilanlar", ilan.id));
+        silinecekListe = silinecekListe.filter((item) => item.id !== ilan.id);
+        yuklenenIlanlar = yuklenenIlanlar.filter((item) => item.id !== ilan.id);
+        silSayfasiniCiz();
+        uyariGoster(urunSilUyari, "basari", `"${ilan.baslik}" silindi.`);
+      } catch (err) {
+        if (err && err.code === "resource-exhausted") {
+          uyariGoster(urunSilUyari, "hata", "Günlük işlem kotası doldu.");
+        } else {
+          uyariGoster(urunSilUyari, "hata", "Silme işlemi başarısız oldu.");
+        }
+      }
+    }
+
+    silmeGirisForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const kAdi = document.getElementById("silKullaniciAdi").value.trim();
+      const sifre = document.getElementById("silSifre").value.trim();
+
+      if (!sifre) {
+        uyariGoster(urunSilUyari, "hata", "Lütfen şifrenizi girin.");
+        return;
+      }
+
+      const yetkiliYonetici = yoneticiMi(kAdi, sifre);
+      if (!yetkiliYonetici && !kAdi) {
+        uyariGoster(urunSilUyari, "hata", "Ürünlerinizi listelemek için kullanıcı adınızı ve şifrenizi girin.");
+        return;
+      }
+
+      const arananAnahtar = anahtarOlustur(kAdi, sifre);
+
+      btnListeleSil.disabled = true;
+      silinecekGrid.innerHTML = "";
+      silSayfalama.style.display = "none";
+      uyariGoster(urunSilUyari, "bilgi", "Eşleşen ilanlar kontrol ediliyor...");
+
+      try {
+        const sorgu = query(ilanlarRef, orderBy("tarih", "desc"), limit(OKUMA_LIMITI));
+        const snap = await getDocs(sorgu);
+
+        silinecekListe = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((ilan) => yetkiliYonetici || ilan.silmeKodu === arananAnahtar);
+
+        if (silinecekListe.length === 0) {
+          uyariGoster(urunSilUyari, "bilgi", "Bu kullanıcı adı ve şifre ile eşleşen ürün bulunamadı.");
+          return;
+        }
+
+        aktifSilSayfa = 1;
+        silSayfasiniCiz();
+        uyariGoster(urunSilUyari, "basari", `${silinecekListe.length} ürün bulundu.`);
+      } catch (err) {
+        if (err && err.code === "resource-exhausted") {
+          uyariGoster(urunSilUyari, "hata", "Günlük okuma kotası doldu.");
+        } else {
+          uyariGoster(urunSilUyari, "hata", "Ürünler kontrol edilirken hata oluştu.");
+        }
+      } finally {
+        btnListeleSil.disabled = false;
+      }
+    });
+
+    btnSilEkranTemizle.addEventListener("click", () => {
+      document.getElementById("silKullaniciAdi").value = "";
+      document.getElementById("silSifre").value = "";
+      silinecekListe = [];
+      aktifSilSayfa = 1;
+      silinecekGrid.innerHTML = "";
+      silSayfalama.style.display = "none";
+      urunSilUyari.className = "uyari";
+      urunSilUyari.textContent = "";
+    });
+  </script>
+</body>
+</html>
