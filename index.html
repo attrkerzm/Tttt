@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlan Panosu</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+        * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    .master-pass-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .master-pass-box label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+        input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.8fr 0.8fr auto;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filters .full-span {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .ilan-listesi {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .ilan-kart {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ilan-ust {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ilan-baslik {
+      margin: 0;
+      font-size: 1.02rem;
+      word-break: break-word;
+    }
+
+    .fiyat {
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      font-size: 0.98rem;
+    }
+
+    .kategori-rozet {
+      display: inline-block;
+      width: fit-content;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .ilan-aciklama {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #475569;
+      word-break: break-word;
+    }
+
+    .ilan-alt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .durum-mesaj {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .ipucu {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>İlan Panosu</h1>
+        <p>Kategori, isim ve fiyat aralığına göre ilan ara veya yeni ilan ekle</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="yenile-btn" class="btn-secondary">İlanları Yükle / Yenile</button>
+      </div>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Sol Sütun: İlan Ekleme Formu -->
+      <section class="panel">
+        <h2>Yeni İlan Ekle</h2>
+
+        <form id="ilan-formu">
+          <!-- En Üstte: Tüm İlanlar İçin Tek Şifre + Kopyala -->
+          <div class="master-pass-box">
+            <label for="ortak-sifre">İlan Yönetim Şifren (Tüm İlanların İçin Tek Şifre)</label>
+            <div class="input-group">
+              <input
+                type="text"
+                id="ortak-sifre"
+                placeholder="Örn: Kedi2026!x9"
+                minlength="4"
+                maxlength="20"
+                required
+              />
+              <button type="button" id="kopyala-btn" class="btn-secondary">Kopyala</button>
+            </div>
+            <div class="ipucu">Belirlediğin bu şifre eklediğin tüm ilanlara uygulanır; unutmamak için kopyalayabilirsin.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="baslik">Ürün / İlan Adı</label>
+            <input type="text" id="baslik" placeholder="Örn: Çalışma Masası" maxlength="100" required />
+          </div>
+
+          <div class="form-group">
+            <label for="fiyat">Fiyat (TL)</label>
+            <input type="number" id="fiyat" min="0" step="1" placeholder="Örn: 1500" required />
+          </div>
+
+          <div class="form-group">
+            <label for="kategori">Kategori</label>
+            <select id="kategori" required>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Ev & Yaşam">Ev &amp; Yaşam</option>
+              <option value="Giyim">Giyim</option>
+              <option value="Kitap & Eğitim">Kitap &amp; Eğitim</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="aciklama">Açıklama</label>
+            <textarea id="aciklama" placeholder="Kısa ürün bilgisi, durum, iletişim notu..." maxlength="400"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">İlanı Yayınla</button>
+        </form>
+      </section>
+            <!-- Sağ Sütun: Filtreler ve İlan Listesi -->
+      <main>
+        <section class="panel" style="margin-bottom: 16px;">
+          <h2>Filtreleme</h2>
+          <div class="filters">
+            <input type="search" id="arama" class="full-span" placeholder="İsim veya açıklamada ara..." />
+
+            <select id="filtre-kategori">
+              <option value="Tümü">Tüm Kategoriler</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Ev & Yaşam">Ev &amp; Yaşam</option>
+              <option value="Giyim">Giyim</option>
+              <option value="Kitap & Eğitim">Kitap &amp; Eğitim</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+
+            <input type="number" id="min-fiyat" min="0" placeholder="Min TL" />
+            <input type="number" id="max-fiyat" min="0" placeholder="Max TL" />
+
+            <button type="button" id="temizle-btn" class="btn-secondary">Sıfırla</button>
+          </div>
+        </section>
+
+        <div id="ilan-listesi" class="ilan-listesi">
+          <div class="durum-mesaj">
+            Kotayı korumak için ilanlar otomatik çekilmedi. İlanları görmek için <strong>İlanları Yükle / Yenile</strong> butonuna basabilir veya arama / kategori seçebilirsin.
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      getDocs,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPnKI-eACRMBArCzZc-bCTKWLF1A_tOfc",
+      authDomain: "attrk25.firebaseapp.com",
+      projectId: "attrk25",
+      storageBucket: "attrk25.firebasestorage.app",
+      messagingSenderId: "288942967741",
+      appId: "1:288942967741:web:82056d95c849f71bba28d4",
+      measurementId: "G-NZ5Z7B5DMQ"
+    };
+
+    const YONETICI_SIFRESI = "Cnr+28!2•π`×✓®®%73/@+₺↑€£·¡:«";
+    const OKUMA_LIMITI = 50;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const ilanlarRef = collection(db, "ilanlar");
+        const form = document.getElementById("ilan-formu");
+    const ortakSifreEl = document.getElementById("ortak-sifre");
+    const kopyalaBtn = document.getElementById("kopyala-btn");
+    const yenileBtn = document.getElementById("yenile-btn");
+    const temizleBtn = document.getElementById("temizle-btn");
+
+    const listeEl = document.getElementById("ilan-listesi");
+    const aramaEl = document.getElementById("arama");
+    const filtreKategoriEl = document.getElementById("filtre-kategori");
+    const minFiyatEl = document.getElementById("min-fiyat");
+    const maxFiyatEl = document.getElementById("max-fiyat");
+
+    let tumIlanlar = [];
+    let veriYuklendiMi = false;
+
+    const kayitliSifre = localStorage.getItem("kullanici_ilan_sifresi");
+    if (kayitliSifre) {
+      ortakSifreEl.value = kayitliSifre;
+    }
+
+    ortakSifreEl.addEventListener("input", () => {
+      localStorage.setItem("kullanici_ilan_sifresi", ortakSifreEl.value);
+    });
+
+    kopyalaBtn.addEventListener("click", async () => {
+      const deger = ortakSifreEl.value.trim();
+      if (!deger) {
+        alert("Kopyalamak için önce bir şifre gir.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(deger);
+        const oncekiYazi = kopyalaBtn.textContent;
+        kopyalaBtn.textContent = "Kopyalandı";
+        setTimeout(() => {
+          kopyalaBtn.textContent = oncekiYazi;
+        }, 1500);
+      } catch {
+        ortakSifreEl.select();
+        document.execCommand("copy");
+        alert("Şifre kopyalandı.");
+      }
+    });
+        function tarihFormatla(tarihAlani) {
+      if (!tarihAlani) return "Yeni eklendi";
+      const date = typeof tarihAlani.toDate === "function"
+        ? tarihAlani.toDate()
+        : new Date(tarihAlani);
+      if (isNaN(date.getTime())) return "Tarih bilgisi yok";
+      return date.toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    async function ilanlariGetir() {
+      listeEl.innerHTML = `<div class="durum-mesaj">İlanlar yükleniyor...</div>`;
+      try {
+        const q = query(ilanlarRef, orderBy("tarih", "desc"), limit(OKUMA_LIMITI));
+        const snapshot = await getDocs(q);
+        tumIlanlar = snapshot.docs.map((docSnap) => ({
+          id: docSnap.id,
+          ...docSnap.data()
+        }));
+        veriYuklendiMi = true;
+        ekranaCiz();
+      } catch (err) {
+        console.error(err);
+        listeEl.innerHTML = `<div class="durum-mesaj">İlanlar yüklenirken bir hata oluştu.</div>`;
+      }
+    }
+
+    async function ilaniSil(ilan) {
+      const girilenSifre = prompt("İlanı silmek için ilan şifreni veya yönetici şifresini gir:");
+      if (girilenSifre === null) return;
+
+      const temizSifre = girilenSifre.trim();
+      const yoneticiMi = temizSifre === YONETICI_SIFRESI;
+      const ilanSahibiMi = Boolean(ilan.silmeKodu) && temizSifre === ilan.silmeKodu;
+
+      if (!yoneticiMi && !ilanSahibiMi) {
+        alert("Şifre hatalı! İlan silinemedi.");
+        return;
+      }
+
+      try {
+        await deleteDoc(doc(db, "ilanlar", ilan.id));
+        tumIlanlar = tumIlanlar.filter((item) => item.id !== ilan.id);
+        ekranaCiz();
+      } catch (err) {
+        console.error(err);
+        alert("İlan silinirken bir hata oluştu.");
+      }
+    }
+        form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const silmeKodu = ortakSifreEl.value.trim();
+      const baslik = document.getElementById("baslik").value.trim();
+      const fiyat = Number(document.getElementById("fiyat").value);
+      const kategori = document.getElementById("kategori").value;
+      const aciklama = document.getElementById("aciklama").value.trim();
+
+      if (silmeKodu.length < 4 || silmeKodu.length > 20) {
+        alert("En üstteki ortak şifre 4 ile 20 karakter arasında olmalıdır.");
+        ortakSifreEl.focus();
+        return;
+      }
+
+      if (!baslik || Number.isNaN(fiyat) || fiyat < 0) {
+        alert("Lütfen geçerli bir ilan adı ve fiyat gir.");
+        return;
+      }
+
+      try {
+        const docRef = await addDoc(ilanlarRef, {
+          baslik,
+          fiyat,
+          kategori,
+          aciklama,
+          silmeKodu,
+          tarih: serverTimestamp()
+        });
+
+        document.getElementById("baslik").value = "";
+        document.getElementById("fiyat").value = "";
+        document.getElementById("aciklama").value = "";
+
+        if (veriYuklendiMi) {
+          tumIlanlar.unshift({
+            id: docRef.id,
+            baslik,
+            fiyat,
+            kategori,
+            aciklama,
+            silmeKodu,
+            tarih: new Date()
+          });
+          ekranaCiz();
+        } else {
+          alert("İlan eklendi! Görmek için 'İlanları Yükle / Yenile' butonuna basabilirsin.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("İlan eklenirken bir hata oluştu.");
+      }
+    });
+
+    function ekranaCiz() {
+      if (!veriYuklendiMi) return;
+
+      const aranan = aramaEl.value.trim().toLowerCase();
+      const seciliKategori = filtreKategoriEl.value;
+      const minDeger = minFiyatEl.value.trim() === "" ? null : Number(minFiyatEl.value);
+      const maxDeger = maxFiyatEl.value.trim() === "" ? null : Number(maxFiyatEl.value);
+
+      const filtrelenmis = tumIlanlar.filter((ilan) => {
+        const kategoriUygun = seciliKategori === "Tümü" || ilan.kategori === seciliKategori;
+
+        const metinUygun =
+          !aranan ||
+          (ilan.baslik && ilan.baslik.toLowerCase().includes(aranan)) ||
+          (ilan.aciklama && ilan.aciklama.toLowerCase().includes(aranan));
+
+        const fiyatSayisi = Number(ilan.fiyat ?? 0);
+        const minUygun = minDeger === null || Number.isNaN(minDeger) || fiyatSayisi >= minDeger;
+        const maxUygun = maxDeger === null || Number.isNaN(maxDeger) || fiyatSayisi <= maxDeger;
+
+        return kategoriUygun && metinUygun && minUygun && maxUygun;
+      });
+
+      listeEl.innerHTML = "";
+
+      if (filtrelenmis.length === 0) {
+        listeEl.innerHTML = `<div class="durum-mesaj">Filtrelere uygun ilan bulunamadı.</div>`;
+        return;
+      }
+
+      filtrelenmis.forEach((ilan) => {
+        const kart = document.createElement("article");
+        kart.className = "ilan-kart";
+
+        const ust = document.createElement("div");
+        ust.className = "ilan-ust";
+
+        const baslikEl = document.createElement("h3");
+        baslikEl.className = "ilan-baslik";
+        baslikEl.textContent = ilan.baslik || "İsimsiz İlan";
+
+        const fiyatEl = document.createElement("span");
+        fiyatEl.className = "fiyat";
+        fiyatEl.textContent = `${Number(ilan.fiyat ?? 0).toLocaleString("tr-TR")} TL`;
+
+        ust.appendChild(baslikEl);
+        ust.appendChild(fiyatEl);
+
+        const kategoriEl = document.createElement("span");
+        kategoriEl.className = "kategori-rozet";
+        kategoriEl.textContent = ilan.kategori || "Diğer";
+
+        const aciklamaEl = document.createElement("p");
+        aciklamaEl.className = "ilan-aciklama";
+        aciklamaEl.textContent = ilan.aciklama || "Açıklama girilmemiş.";
+
+        const alt = document.createElement("div");
+        alt.className = "ilan-alt";
+
+        const tarihEl = document.createElement("span");
+        tarihEl.textContent = tarihFormatla(ilan.tarih);
+
+        const silBtn = document.createElement("button");
+        silBtn.type = "button";
+        silBtn.className = "btn-danger";
+        silBtn.textContent = "Sil";
+        silBtn.addEventListener("click", () => ilaniSil(ilan));
+
+        alt.appendChild(tarihEl);
+        alt.appendChild(silBtn);
+
+        kart.appendChild(ust);
+        kart.appendChild(kategoriEl);
+        kart.appendChild(aciklamaEl);
+        kart.appendChild(alt);
+        listeEl.appendChild(kart);
+      });
+    }
+        function filtreVeyaYukle() {
+      if (!veriYuklendiMi) {
+        ilanlariGetir();
+      } else {
+        ekranaCiz();
+      }
+    }
+
+    yenileBtn.addEventListener("click", ilanlariGetir);
+    aramaEl.addEventListener("input", filtreVeyaYukle);
+    filtreKategoriEl.addEventListener("change", filtreVeyaYukle);
+    minFiyatEl.addEventListener("input", ekranaCiz);
+    maxFiyatEl.addEventListener("input", ekranaCiz);
+
+    temizleBtn.addEventListener("click", () => {
+      aramaEl.value = "";
+      filtreKategoriEl.value = "Tümü";
+      minFiyatEl.value = "";
+      maxFiyatEl.value = "";
+      if (veriYuklendiMi) ekranaCiz();
+    });
+  </script>
+</body>
+</html>
